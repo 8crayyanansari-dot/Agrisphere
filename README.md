@@ -73,6 +73,7 @@ Frontend `.env`:
 ```env
 VITE_API_BASE_URL=http://127.0.0.1:8000
 VITE_USE_DEMO_MODE=false
+VITE_GOOGLE_MAPS_API_KEY=replace_with_your_restricted_browser_key
 ```
 
 Backend variables (optional):
@@ -86,9 +87,9 @@ Production/default behavior uses the real API. Demo mode runs only when explicit
 
 ## Maps and Google Maps security
 
-The integrated frontend uses OpenStreetMap through React Leaflet, so it requires no map API key. The uploaded Member 4 source contained a hardcoded Google Maps key. That key was not copied into this project and should be rotated/restricted in Google Cloud because it was exposed in source.
+The integrated frontend uses Member 4's Google Maps satellite implementation. It supports map selection, GPS recentering, polygon drawing, editable polygon vertices, farm-centre calculation and area calculation through the Google Maps geometry library.
 
-If Google Maps is added later, use a restricted environment variable such as `VITE_GOOGLE_MAPS_API_KEY`; never commit the key.
+Put a browser-restricted Google Maps JavaScript API key in `VITE_GOOGLE_MAPS_API_KEY`. The key found in the uploaded Member 4 source is used only in the local ignored `.env`; it is not committed or included in the downloadable ZIP. Because that key was exposed in source, rotate it and restrict the replacement to the Maps JavaScript API and your permitted website origins.
 
 ## Weather setup
 
@@ -146,4 +147,3 @@ The API validates coordinates, boundaries, soil ranges, crop names, image MIME t
 ## Responsible use
 
 AgriSphere provides model-based decision support. SHAP explains model behavior, not agricultural causation. Confirm important decisions with soil testing and qualified local agricultural advice.
-

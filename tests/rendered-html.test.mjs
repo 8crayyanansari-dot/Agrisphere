@@ -26,10 +26,11 @@ test("server-renders the AgriSphere application shell", async () => {
   assert.match(html, /\/favicon\.svg/);
 });
 
-test("keeps the real API workflow and all required routes wired", async () => {
-  const [app, api] = await Promise.all([
+test("keeps the real API workflow, Google farm map and required routes wired", async () => {
+  const [app, api, map] = await Promise.all([
     readFile(new URL("../app/AgriSphereApp.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/lib/api.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/components/FarmMap.tsx", import.meta.url), "utf8"),
   ]);
 
   for (const path of ["/farm-location", "/recommend", "/disease", "/weather", "/dashboard", "/about"]) {
@@ -40,4 +41,8 @@ test("keeps the real API workflow and all required routes wired", async () => {
   }
   assert.match(api, /VITE_USE_DEMO_MODE/);
   assert.doesNotMatch(api, /VITE_USE_DEMO_MODE\s*\?\?\s*["']true["']/);
+  assert.match(map, /VITE_GOOGLE_MAPS_API_KEY/);
+  assert.match(map, /maps\.googleapis\.com\/maps\/api\/js/);
+  assert.match(map, /geometry\.spherical\.computeArea/);
+  assert.doesNotMatch(map, /leaflet/i);
 });

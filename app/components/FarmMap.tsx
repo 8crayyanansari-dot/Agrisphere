@@ -1,9 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
-import { CircleMarker, MapContainer, Polygon, TileLayer, useMap, useMapEvents } from "react-leaflet";
-import type { LatLngExpression } from "leaflet";
-import "leaflet/dist/leaflet.css";
+import { useEffect, useRef, useState } from "react";
 
 type Point = { latitude: number; longitude: number };
 type Props = {
@@ -12,40 +9,166 @@ type Props = {
   boundary: Point[];
   drawingBoundary: boolean;
   onSelect: (latitude: number, longitude: number) => void;
-  onBoundaryChange: (points: Point[]) => void;
+  onBoundaryChange: (points: Point[], areaSquareMeters: number) => void;
 };
 
-function MapSync({ center }: { center: LatLngExpression }) {
-  const map = useMap();
-  useEffect(() => { map.setView(center); }, [center, map]);
-  return null;
+declare global {
+  interface Window {
+    google?: any;
+    agrisphereGoogleMapsPromise?: Promise<any>;
+  }
 }
 
-function MapInteraction({ drawingBoundary, boundary, onSelect, onBoundaryChange }: Omit<Props, "latitude" | "longitude">) {
-  useMapEvents({
-    click(event) {
-      if (drawingBoundary) onBoundaryChange([...boundary, { latitude: event.latlng.lat, longitude: event.latlng.lng }]);
-      else onSelect(event.latlng.lat, event.latlng.lng);
-    },
+function loadGoogleMaps(apiKey: string) {
+  if (window.google?.maps) return Promise.resolve(window.google.maps);
+  if (window.agrisphereGoogleMapsPromise) return window.agrisphereGoogleMapsPromise;
+
+  window.agrisphereGoogleMapsPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&libraries=geometry&loading=async`;
+    script.async = true;
+    script.onload = () => resolve(window.google.maps);
+    script.onerror = () => reject(new Error("Google Maps could not be loaded. Check the API key and its website restrictions."));
+    document.head.appendChild(script);
   });
-  return null;
+  return window.agrisphereGoogleMapsPromise;
 }
 
 export default function FarmMap(props: Props) {
-  const center: LatLngExpression = [props.latitude, props.longitude];
-  const polygon = props.boundary.map((point) => [point.latitude, point.longitude] as LatLngExpression);
-  return (
-    <div className="farm-map" aria-label="Interactive farm location and boundary map">
-      <MapContainer center={center} zoom={11} scrollWheelZoom className="leaflet-map">
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
-        <MapSync center={center} />
-        <CircleMarker center={center} radius={8} pathOptions={{ color: "#fff", fillColor: "#2f7d58", fillOpacity: 1, weight: 3 }} />
-        {polygon.length >= 2 && <Polygon positions={polygon} pathOptions={{ color: "#0788a8", fillColor: "#0788a8", fillOpacity: .28, weight: 3 }} />}
-        <MapInteraction {...props} />
-      </MapContainer>
-    </div>
-  );
+  const elementRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<any>(null);
+  const locationMarkerRef = useRef<any>(null);
+  const boundaryMarkersRef = useRef<any[]>([]);
+  const polygonRef = useRef<any>(null);
+  const listenersRef = useRef<any[]>([]);
+  const propsRef = useRef(props);
+  const [error, setError] = useState("");
+  propsRef.current = props;
+
+  const apiKey = (import.meta as any).env?.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
+
+  useEffect(() => {
+    if (!apiKey) {
+      setError("Add VITE_GOOGLE_MAPS_API_KEY to .env to display Member 4's Google Map.");
+      return;
+    }
+
+    let cancelled = false;
+    let mapClickListener: any;
+    loadGoogleMaps(apiKey).then((maps) => {
+      if (cancelled || !elementRef.current) return;
+      const map = new maps.Map(elementRef.current, {
+        center: { lat: propsRef.current.latitude, lng: propsRef.current.longitude },
+        zoom: 16,
+        mapTypeId: "satellite",
+        zoomControl: true,
+        fullscreenControl: true,
+        streetViewControl: false,
+        mapTypeControl: true,
+        mapTypeControlOptions: { mapTypeIds: ["roadmap", "satellite", "hybrid"] },
+      });
+      mapRef.current = map;
+      locationMarkerRef.current = new maps.Marker({
+        map,
+        position: map.getCenter(),
+        title: "Selected farm location",
+        icon: {
+          path: maps.SymbolPath.CIRCLE,
+          scale: 8,
+          fillColor: "#4285F4",
+          fillOpacity: 1,
+          strokeColor: "#FFFFFF",
+          strokeWeight: 3,
+        },
+      });
+      mapClickListener = map.addListener("click", (event: any) => {
+        const point = { latitude: event.latLng.lat(), longitude: event.latLng.lng() };
+        const current = propsRef.current;
+        if (current.drawingBoundary) {
+          const points = [...current.boundary, point];
+          const area = points.length >= 3
+            ? maps.geometry.spherical.computeArea(points.map((item) => new maps.LatLng(item.latitude, item.longitude)))
+            : 0;
+          current.onBoundaryChange(points, area);
+        } else {
+          current.onSelect(point.latitude, point.longitude);
+        }
+      });
+    }).catch((reason) => setError(reason instanceof Error ? reason.message : "Google Maps could not be loaded."));
+
+    return () => {
+      cancelled = true;
+      mapClickListener?.remove();
+      mapRef.current = null;
+    };
+  }, [apiKey]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const marker = locationMarkerRef.current;
+    if (!map || !marker || !Number.isFinite(props.latitude) || !Number.isFinite(props.longitude)) return;
+    const position = { lat: props.latitude, lng: props.longitude };
+    marker.setPosition(position);
+    map.panTo(position);
+  }, [props.latitude, props.longitude]);
+
+  useEffect(() => {
+    const maps = window.google?.maps;
+    const map = mapRef.current;
+    if (!maps || !map) return;
+
+    listenersRef.current.forEach((listener) => listener.remove());
+    listenersRef.current = [];
+    boundaryMarkersRef.current.forEach((marker) => marker.setMap(null));
+    boundaryMarkersRef.current = [];
+    polygonRef.current?.setMap(null);
+    polygonRef.current = null;
+
+    const path = props.boundary.map((point) => ({ lat: point.latitude, lng: point.longitude }));
+    boundaryMarkersRef.current = path.map((position, index) => new maps.Marker({
+      map,
+      position,
+      clickable: false,
+      icon: {
+        path: maps.SymbolPath.CIRCLE,
+        scale: index === 0 ? 7 : 5,
+        fillColor: index === 0 ? "#00A86B" : "#FFFFFF",
+        fillOpacity: 1,
+        strokeColor: "#00A86B",
+        strokeWeight: 3,
+      },
+    }));
+
+    if (path.length < 3) return;
+    const polygon = new maps.Polygon({
+      map,
+      paths: path,
+      strokeColor: "#00A86B",
+      strokeOpacity: 1,
+      strokeWeight: 3,
+      fillColor: "#00A86B",
+      fillOpacity: 0.35,
+      editable: !props.drawingBoundary,
+      draggable: false,
+    });
+    polygonRef.current = polygon;
+
+    if (!props.drawingBoundary) {
+      const emitEditedBoundary = () => {
+        const polygonPath = polygon.getPath();
+        const points = Array.from({ length: polygonPath.getLength() }, (_, index) => {
+          const point = polygonPath.getAt(index);
+          return { latitude: point.lat(), longitude: point.lng() };
+        });
+        propsRef.current.onBoundaryChange(points, maps.geometry.spherical.computeArea(polygonPath));
+      };
+      const polygonPath = polygon.getPath();
+      listenersRef.current = ["set_at", "insert_at", "remove_at"].map((event) => polygonPath.addListener(event, emitEditedBoundary));
+    }
+  }, [props.boundary, props.drawingBoundary]);
+
+  return <div className="farm-map" aria-label="Member 4 Google farm location and boundary map">
+    <div ref={elementRef} className="google-map" />
+    {error && <div className="map-error" role="alert">{error}</div>}
+  </div>;
 }

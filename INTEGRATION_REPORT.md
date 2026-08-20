@@ -9,7 +9,7 @@ All four uploaded member systems are connected in one local React + FastAPI appl
 - **Member 1:** tuned Random Forest, original feature engineering, top-five prediction, “Can I grow?”, what-if analysis, technical SHAP, and added farmer-friendly SHAP are connected.
 - **Member 2:** MobileNetV2, 30 class names, supplied disease responses, upload validation, and independent image prediction are connected.
 - **Member 3:** selected coordinates feed Open-Meteo; exact 12 risk features are prepared; all three risk models return their trained `Low`/`Medium`/`High` classes; required weather values are stored for Member 1.
-- **Member 4:** GPS control, manual coordinates, map selection, polygon boundary, centre, area, and backend handoff are connected. OpenStreetMap is used, so no browser map key is required.
+- **Member 4:** the provided Google Maps satellite view, GPS control, manual coordinates, map selection, editable polygon boundary, centre, geometry-based area, and backend handoff are connected.
 
 ## Backend
 
@@ -55,5 +55,5 @@ The disease upload smoke test used the website hero image only to verify the ful
 - Device GPS permission was not accepted during automated testing; the GPS control and error handling are present, while manual coordinate selection was tested end-to-end.
 - Live weather needs internet access.
 - SHAP explains model behavior, not agricultural causation.
-- The uploaded Member 4 source exposed a Google Maps API key. It was not copied; rotate and restrict that key.
+- The uploaded Member 4 source exposed a Google Maps API key. It is kept only in the ignored local `.env`, not in source or the ZIP; rotate and restrict it before continued use.
 - The hosted React frontend needs a public HTTPS FastAPI/TensorFlow service URL. The complete real-model application works locally using the included setup instructions.
