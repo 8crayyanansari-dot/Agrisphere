@@ -16,20 +16,31 @@ declare global {
   interface Window {
     google?: any;
     agrisphereGoogleMapsPromise?: Promise<any>;
+    agrisphereGoogleMapsReady?: () => void;
   }
 }
 
 function loadGoogleMaps(apiKey: string) {
-  if (window.google?.maps) return Promise.resolve(window.google.maps);
+  if (typeof window.google?.maps?.Map === "function") return Promise.resolve(window.google.maps);
   if (window.agrisphereGoogleMapsPromise) return window.agrisphereGoogleMapsPromise;
 
   window.agrisphereGoogleMapsPromise = new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&libraries=geometry&loading=async`;
+    window.agrisphereGoogleMapsReady = () => {
+      if (typeof window.google?.maps?.Map === "function") resolve(window.google.maps);
+      else reject(new Error("Google Maps loaded without the required Map library."));
+      delete window.agrisphereGoogleMapsReady;
+    };
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&libraries=geometry&loading=async&callback=agrisphereGoogleMapsReady`;
     script.async = true;
-    script.onload = () => resolve(window.google.maps);
-    script.onerror = () => reject(new Error("Google Maps could not be loaded. Check the API key and its website restrictions."));
+    script.onerror = () => {
+      delete window.agrisphereGoogleMapsReady;
+      reject(new Error("Google Maps could not be loaded. Check the API key and its website restrictions."));
+    };
     document.head.appendChild(script);
+  }).catch((error) => {
+    window.agrisphereGoogleMapsPromise = undefined;
+    throw error;
   });
   return window.agrisphereGoogleMapsPromise;
 }

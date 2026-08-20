@@ -43,6 +43,8 @@ test("keeps the real API workflow, Google farm map and required routes wired", a
   assert.doesNotMatch(api, /VITE_USE_DEMO_MODE\s*\?\?\s*["']true["']/);
   assert.match(map, /VITE_GOOGLE_MAPS_API_KEY/);
   assert.match(map, /maps\.googleapis\.com\/maps\/api\/js/);
+  assert.match(map, /callback=agrisphereGoogleMapsReady/);
+  assert.match(map, /typeof window\.google\?\.maps\?\.Map === "function"/);
   assert.match(map, /geometry\.spherical\.computeArea/);
   assert.doesNotMatch(map, /leaflet/i);
 });
