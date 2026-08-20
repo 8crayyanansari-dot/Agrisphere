@@ -1,0 +1,122 @@
+{
+    "Chilli_Healthy": {
+        "message": "Your chilli leaf appears healthy.",
+        "advice": "Continue regular crop care and monitor the plant regularly."
+    },
+    "Chilli_Nutrition_Deficiency": {
+        "message": "Possible nutrition deficiency detected in the chilli leaf.",
+        "advice": "Check soil fertility and crop nutrition, and consider getting local agricultural advice."
+    },
+    "Chilli_White_Spot": {
+        "message": "Chilli White Spot detected.",
+        "advice": "Monitor affected leaves and follow recommended local disease-management practices."
+    },
+    "Cotton_Bacterial_Blight": {
+        "message": "Cotton Bacterial Blight detected.",
+        "advice": "Remove or manage severely affected plant material where appropriate and follow local disease-management guidance."
+    },
+    "Cotton_Curl_Virus": {
+        "message": "Cotton Curl Virus symptoms detected.",
+        "advice": "Monitor the crop closely and seek local agricultural guidance for virus and vector management."
+    },
+    "Cotton_Healthy": {
+        "message": "Your cotton leaf appears healthy.",
+        "advice": "Continue regular crop care and monitoring."
+    },
+    "Groundnut_Healthy": {
+        "message": "Your groundnut leaf appears healthy.",
+        "advice": "Continue regular crop care and monitor the crop regularly."
+    },
+    "Groundnut_Late_Leaf_Spot": {
+        "message": "Groundnut Late Leaf Spot detected.",
+        "advice": "Monitor disease spread and follow recommended local disease-management practices."
+    },
+    "Groundnut_Nutrition_Deficiency": {
+        "message": "Possible nutrition deficiency detected in the groundnut leaf.",
+        "advice": "Check soil fertility and crop nutrition, and consider local agricultural advice."
+    },
+    "Maize_Healthy": {
+        "message": "Your maize leaf appears healthy.",
+        "advice": "Continue regular crop care and monitoring."
+    },
+    "Maize_Leaf_Spot": {
+        "message": "Maize Leaf Spot detected.",
+        "advice": "Monitor affected leaves and follow recommended local disease-management practices."
+    },
+    "Maize_Streak_Virus": {
+        "message": "Maize Streak Virus symptoms detected.",
+        "advice": "Monitor the crop closely and seek local agricultural guidance for virus and vector management."
+    },
+    "Potato_Early_Blight": {
+        "message": "Potato Early Blight detected.",
+        "advice": "Monitor disease spread and follow recommended local disease-management practices."
+    },
+    "Potato_Healthy": {
+        "message": "Your potato leaf appears healthy.",
+        "advice": "Continue regular crop care and monitoring."
+    },
+    "Potato_Late_Blight": {
+        "message": "Potato Late Blight detected.",
+        "advice": "Monitor the crop closely and follow recommended local disease-management practices."
+    },
+    "Rice_Brown_Spot": {
+        "message": "Rice Brown Spot detected.",
+        "advice": "Monitor affected leaves and follow recommended local crop-management guidance."
+    },
+    "Rice_Healthy": {
+        "message": "Your rice leaf appears healthy.",
+        "advice": "Continue regular crop care and monitor the crop."
+    },
+    "Rice_Leaf_Blast": {
+        "message": "Rice Leaf Blast detected.",
+        "advice": "Monitor disease spread and follow recommended local disease-management practices."
+    },
+    "Soybean_Caterpillar": {
+        "message": "Caterpillar damage is detected on the soybean leaf.",
+        "advice": "Inspect the crop for caterpillars and follow local integrated pest-management guidance."
+    },
+    "Soybean_Diabrotica_Speciosa": {
+        "message": "Diabrotica Speciosa damage is detected on the soybean leaf.",
+        "advice": "Inspect the crop for beetles and follow local integrated pest-management guidance."
+    },
+    "Soybean_Healthy": {
+        "message": "Your soybean leaf appears healthy.",
+        "advice": "Continue regular crop care and monitoring."
+    },
+    "Sugarcane_Brown_Spot": {
+        "message": "Sugarcane Brown Spot detected.",
+        "advice": "Monitor affected leaves and follow recommended local disease-management practices."
+    },
+    "Sugarcane_Grassy_Shoot": {
+        "message": "Sugarcane Grassy Shoot symptoms detected.",
+        "advice": "Seek local agricultural guidance for crop and disease-management decisions."
+    },
+    "Sugarcane_Healthy": {
+        "message": "Your sugarcane leaf appears healthy.",
+        "advice": "Continue regular crop care and monitoring."
+    },
+    "Tomato_Healthy": {
+        "message": "Your tomato leaf appears healthy.",
+        "advice": "Continue regular crop care and monitor the plant regularly."
+    },
+    "Tomato_Leaf_Blight": {
+        "message": "Tomato Leaf Blight detected.",
+        "advice": "Monitor affected leaves and follow recommended local disease-management practices."
+    },
+    "Tomato_Septoria_Leaf_Spot": {
+        "message": "Tomato Septoria Leaf Spot detected.",
+        "advice": "Monitor affected leaves and follow recommended local disease-management practices."
+    },
+    "Wheat_Brown_Rust": {
+        "message": "Wheat Brown Rust detected.",
+        "advice": "Monitor disease spread and follow recommended local disease-management practices."
+    },
+    "Wheat_Healthy": {
+        "message": "Your wheat leaf appears healthy.",
+        "advice": "Continue regular crop care and monitoring."
+    },
+    "Wheat_Yellow_Rust": {
+        "message": "Wheat Yellow Rust detected.",
+        "advice": "Monitor disease spread and follow recommended local disease-management practices."
+    }
+}
