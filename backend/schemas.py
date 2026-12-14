@@ -24,9 +24,9 @@ class FarmLocation(BaseModel):
 
 
 class SoilInput(BaseModel):
-    N: float = Field(ge=0, le=200)
+    N: float = Field(ge=0, le=400)
     P: float = Field(ge=0, le=150)
-    K: float = Field(ge=0, le=250)
+    K: float = Field(ge=0, le=400)
     ph: float = Field(ge=0, le=14)
 
 
@@ -52,6 +52,20 @@ class Change(BaseModel):
 
 class WhatIfRequest(CropRequest):
     changes: dict[str, Change]
+
+
+class PriceRequest(BaseModel):
+    crop: str = Field(min_length=1, max_length=120)
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+
+    @field_validator("crop")
+    @classmethod
+    def non_blank_text(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("This field is required.")
+        return value
 
 
 class HealthResponse(BaseModel):

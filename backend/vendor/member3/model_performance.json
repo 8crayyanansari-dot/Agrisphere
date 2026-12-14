@@ -1,0 +1,8 @@
+{
+  "evaluation": "Held-out test set (6,000 samples per model)",
+  "models": [
+    { "name": "Drought", "accuracy_percent": 99.87, "source": "03_drought_risk.ipynb" },
+    { "name": "Excess rainfall", "accuracy_percent": 99.97, "source": "04_rainfall_model.ipynb" },
+    { "name": "Extreme cold", "accuracy_percent": 100.0, "source": "05_extreme_cold_risk.ipynb" }
+  ]
+}

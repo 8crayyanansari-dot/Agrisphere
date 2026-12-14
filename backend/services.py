@@ -21,6 +21,7 @@ from PIL import Image, UnidentifiedImageError
 ROOT = Path(__file__).resolve().parent
 VENDOR = ROOT / "vendor"
 MEMBER1 = VENDOR / "member1"
+MEMBER4 = VENDOR / "member4"
 sys.path.insert(0, str(MEMBER1))
 
 WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
@@ -132,12 +133,15 @@ class ModelRegistry:
     def __init__(self):
         self.crop = None
         self.disease = None
+        self.price = None
         self.risks: dict[str, Any] = {}
         self.class_names: list[str] = []
         self.disease_responses: dict[str, Any] = {}
+        self.risk_performance: dict[str, Any] = {}
         self.errors: dict[str, str] = {}
         self.crop_lock = threading.Lock()
         self.disease_lock = threading.Lock()
+        self.price_lock = threading.Lock()
 
     def load(self):
         try:
@@ -148,6 +152,7 @@ class ModelRegistry:
         try:
             for name in ("drought", "rainfall", "extreme_cold"):
                 self.risks[name] = joblib.load(VENDOR / "member3" / f"{name}_model.pkl")
+            self.risk_performance = json.loads((VENDOR / "member3/model_performance.json").read_text())
         except Exception as exc:
             self.risks = {}
             self.errors["member3_risk_models"] = str(exc)
@@ -161,11 +166,19 @@ class ModelRegistry:
         except Exception as exc:
             self.errors["member2_disease_model"] = str(exc)
 
+        try:
+            from .vendor.member4.src.predict_v7 import predict_v7
+            self.price = predict_v7
+        except Exception as exc:
+            self.price = None
+            self.errors["member4_price_model"] = str(exc)
+
     def status(self) -> dict[str, bool]:
         return {
             "member1_crop_model": self.crop is not None,
             "member2_disease_model": self.disease is not None,
             "member3_risk_models": len(self.risks) == 3,
+            "member4_price_model": self.price is not None,
             "weather_service": True,
         }
 
@@ -235,6 +248,18 @@ class ModelRegistry:
                 for index in order
             ],
             "disclaimer": "Image-model decision support only; seek local agricultural advice before treatment.",
+        }
+
+    def predict_price(self, values: dict[str, Any]) -> dict[str, Any]:
+        if self.price is None:
+            raise RuntimeError("Crop price model is unavailable.")
+        with self.price_lock:
+            predicted = self.price(values["latitude"], values["longitude"], values["crop"])
+        return {
+            "crop": values["crop"],
+            "predicted_price": predicted,
+            "unit": "₹/Quintal",
+            "model_version": "V7",
         }
 
 
@@ -324,7 +349,8 @@ class WeatherService:
                 "solar_radiation_mj_m2_day": crop_features["solar_radiation_mj_m2_day"], "weather_code": current["weather_code"],
             },
             "forecast": forecast, "risk_features": risk_features,
-            "risks": self.models.predict_risks(risk_features), "crop_features": crop_features,
+            "risks": self.models.predict_risks(risk_features), "model_performance": self.models.risk_performance,
+            "crop_features": crop_features,
         }
 
 
@@ -333,4 +359,3 @@ def combined_features(store: Store, farm_id: int, soil: dict[str, float]) -> dic
     if not weather:
         raise LookupError("No weather record exists for this farm. Fetch weather first.")
     return soil | weather["crop_features"]
-

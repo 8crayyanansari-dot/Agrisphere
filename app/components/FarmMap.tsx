@@ -68,8 +68,11 @@ export default function FarmMap(props: Props) {
     let mapClickListener: any;
     loadGoogleMaps(apiKey).then((maps) => {
       if (cancelled || !elementRef.current) return;
+      const hasSelectedLocation = Number.isFinite(propsRef.current.latitude) && Number.isFinite(propsRef.current.longitude);
       const map = new maps.Map(elementRef.current, {
-        center: { lat: propsRef.current.latitude, lng: propsRef.current.longitude },
+        center: hasSelectedLocation
+          ? { lat: propsRef.current.latitude, lng: propsRef.current.longitude }
+          : { lat: 20.5937, lng: 78.9629 },
         zoom: 16,
         mapTypeId: "satellite",
         zoomControl: true,
@@ -80,7 +83,7 @@ export default function FarmMap(props: Props) {
       });
       mapRef.current = map;
       locationMarkerRef.current = new maps.Marker({
-        map,
+        map: hasSelectedLocation ? map : null,
         position: map.getCenter(),
         title: "Selected farm location",
         icon: {
@@ -119,6 +122,7 @@ export default function FarmMap(props: Props) {
     const marker = locationMarkerRef.current;
     if (!map || !marker || !Number.isFinite(props.latitude) || !Number.isFinite(props.longitude)) return;
     const position = { lat: props.latitude, lng: props.longitude };
+    marker.setMap(map);
     marker.setPosition(position);
     map.panTo(position);
   }, [props.latitude, props.longitude]);

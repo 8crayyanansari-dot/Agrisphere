@@ -9,7 +9,7 @@ import httpx
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
-from .schemas import CanGrowRequest, CropRequest, FarmLocation, HealthResponse, WhatIfRequest
+from .schemas import CanGrowRequest, CropRequest, FarmLocation, HealthResponse, PriceRequest, WhatIfRequest
 from .services import ModelRegistry, Store, WeatherService, combined_features
 
 
@@ -99,6 +99,14 @@ async def crop_what_if(payload: WhatIfRequest):
         return await asyncio.to_thread(models.what_if, features, changes)
     except Exception as exc:
         raise public_error(exc, "What-if analysis failed.") from exc
+
+
+@app.post("/api/crop/price")
+async def crop_price(payload: PriceRequest):
+    try:
+        return await asyncio.to_thread(models.predict_price, payload.model_dump())
+    except Exception as exc:
+        raise public_error(exc, "Crop price prediction failed.") from exc
 
 
 @app.post("/api/disease/predict")

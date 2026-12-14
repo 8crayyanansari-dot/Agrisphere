@@ -35,6 +35,10 @@ export type WeatherResult = {
     weather_code: number;
   }>;
   risks: { drought: string; excessive_rainfall: string; extreme_cold: string; overall: string };
+  model_performance: {
+    evaluation: string;
+    models: Array<{ name: string; accuracy_percent: number; source: string }>;
+  };
 };
 
 export type ShapFactor = {
@@ -70,6 +74,19 @@ export type DiseaseResult = {
   advice: string | null;
   top_predictions: Array<{ class_name: string; probability: number }>;
   disclaimer: string;
+};
+
+export type PriceInput = {
+  crop: string;
+  latitude: number;
+  longitude: number;
+};
+
+export type PriceResult = {
+  crop: string;
+  predicted_price: number;
+  unit: string;
+  model_version: "V7";
 };
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
@@ -118,6 +135,13 @@ export async function whatIfAnalysis(farmId: number, soil: SoilInput, changes: o
   return request<any>("/api/crop/what-if", {
     method: "POST",
     body: JSON.stringify({ farm_id: farmId, soil, changes }),
+  });
+}
+
+export async function predictPrice(input: PriceInput): Promise<PriceResult> {
+  return request<PriceResult>("/api/crop/price", {
+    method: "POST",
+    body: JSON.stringify(input),
   });
 }
 
